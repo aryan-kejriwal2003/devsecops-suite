@@ -1,0 +1,27 @@
+# Example workflow to copy into a repo you want to protect.
+# Set repo secrets GATE_URL (e.g. your ngrok URL) and GATE_API_KEY.
+name: security-gate
+on: [push, pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Gitleaks
+        run: |
+          docker run --rm -v $PWD:/repo zricethezav/gitleaks:latest \
+            detect --source /repo --report-format json --report-path /repo/gitleaks.json --exit-code 0
+      - name: Trivy
+        run: |
+          docker run --rm -v $PWD:/repo aquasec/trivy:latest \
+            fs --format json --output /repo/trivy.json /repo
+      - name: Send to gate
+        env:
+          GATE_URL: ${{ secrets.GATE_URL }}
+          GATE_API_KEY: ${{ secrets.GATE_API_KEY }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          AUTHOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+        run: python backend/scripts/send_results.py

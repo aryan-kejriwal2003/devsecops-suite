@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: suite
+      POSTGRES_PASSWORD: suite
+      POSTGRES_DB: suite
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://suite:suite@db:5432/suite
+      API_KEY: dev-key-change-me
+    ports: ["8000:8000"]
+    depends_on: [db]
+    volumes: ["./backend:/code"]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  pgdata:
