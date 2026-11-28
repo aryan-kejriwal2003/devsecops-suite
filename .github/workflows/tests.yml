@@ -1,0 +1,15 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt pytest pytest-cov httpx
+      - name: Run tests
+        working-directory: backend
+        run: python -m pytest --cov=app -q tests

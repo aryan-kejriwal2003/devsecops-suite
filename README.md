@@ -68,3 +68,7 @@ Press Enter between steps.
 - Dashboard has "Send clean / leaked-key / vulnerable build" buttons, so no script is needed for a demo.
 - New builds and waiver changes appear instantly (Server-Sent Events at /api/stream).
 - If you upgrade from an older copy: delete backend/suite.db once, then run `python -m scripts.seed` (the waivers table gained an approved_by column).
+## CI integration example
+`examples/security-gate.yml` shows how another repository can run Gitleaks and
+Trivy and send the results to this gate. It needs `GATE_URL` and `GATE_API_KEY`
+secrets and a reachable gate instance, so it is not enabled in this repo.
